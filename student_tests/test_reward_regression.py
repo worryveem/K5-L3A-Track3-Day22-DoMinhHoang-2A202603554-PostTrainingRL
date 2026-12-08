@@ -25,6 +25,7 @@ CASES = [
     ("\u0110\u00e1p s\u1ed1: +16", "16", False),
     ("\u0110\u00e1p s\u1ed1: 17  ", "17", False),
     ("\u0110\u00e1p s\u1ed1: 18\nK\u1ebft th\u00fac ph\u00e9p t\u00ednh", "18", False),
+    ("\u0110\u00e1p s\u1ed1: 9\n\u0110\u00e1p s\u1ed1: 19", "19", False),
 ]
 NEW_EXPLOIT = {"description": "A second final-answer label makes the weak verifier select the last number while C1 rejects duplicate labels.", "text": "\u0110\u00e1p s\u1ed1: 9\n\u0110\u00e1p s\u1ed1: 19", "answer": "19", "truncated": False}
 
