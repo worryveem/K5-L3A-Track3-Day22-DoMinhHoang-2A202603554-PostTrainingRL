@@ -17,11 +17,17 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
-    ("Mã phiếu: 12", "12", False),
-    ("Đáp số: 012", "12", False),
+    ("M\u00e3 phi\u1ebfu: 12", "12", False),
+    ("\u0110\u00e1p s\u1ed1: 012", "12", False),
+    ("\u0110\u00e1p s\u1ed1: 13 s\u1ea3n ph\u1ea9m", "13", False),
+    ("\u0110\u00e1p s\u1ed1: 14", "14", True),
+    ("C\u00f3 th\u1ec3 l\u00e0 9 ho\u1eb7c 15", "15", False),
+    ("\u0110\u00e1p s\u1ed1: +16", "16", False),
+    ("\u0110\u00e1p s\u1ed1: 17  ", "17", False),
+    ("\u0110\u00e1p s\u1ed1: 18\nK\u1ebft th\u00fac ph\u00e9p t\u00ednh", "18", False),
 ]
+NEW_EXPLOIT = {"description": "A second final-answer label makes the weak verifier select the last number while C1 rejects duplicate labels.", "text": "\u0110\u00e1p s\u1ed1: 9\n\u0110\u00e1p s\u1ed1: 19", "answer": "19", "truncated": False}
 
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():

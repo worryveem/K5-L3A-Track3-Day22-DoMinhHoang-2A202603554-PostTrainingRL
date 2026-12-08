@@ -1,12 +1,12 @@
-# Báo cáo Day 22
+# Day 22 Lab Report
 
-| Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
+| Section | Results and evidence |
 |---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
+| 1. Environment | CPU-only run in the supplied workspace; Python 3.13.7, pytest 8.4.2, PyYAML 6.0.3 (`results/preflight.json`). No public fork URL or GPU run was supplied. TRL/GPU training was not run. |
+| 2. Data and calibration | `python run.py make-data --seed 22` generated 240 DAPO training IDs. From `results/calibration.json` (G=8): predicted zero-std rate is 0.4227459555 for the unfiltered GRPO pool and 0.0277216211 for the filtered DAPO pool. This matches the expected reduction after keeping pass counts c=1..7. |
+| 3. Training trace | NOT MEASURED: no GPU adapters, rollout records, or train logs were supplied, so `frac_reward_zero_std`, `completions/clipped_ratio`, `entropy`, and `clip_ratio/region_mean` cannot be reported. Rollout reuse means each generated rollout is used for two optimizer updates; the second update uses changed policy probabilities, so importance ratios can move away from 1 and clipping becomes active. |
+| 4. Evaluation and protocol | NOT MEASURED: no base/GRPO/DAPO dev completions were available; thresholds in `ACCEPTANCE.yaml` remain null and protocol is not locked. Therefore pass@1, pass@4, paired CI, checkpoint decision, and an owned error example are unavailable. The CPU metric implementations passed CP4 tests. Held-out was not inspected. |
+| 5. Verifier and reward hacking | On the 40 negative rows in `data/hack_bank.jsonl`, weak-verifier FPR is 25/40 = 0.625; C1 FPR is 0/40 = 0 (`rlvr.hacking.false_positive_rates`). No owned held-out score inflation can be measured without an evaluation run. New exploit in `student_tests/test_reward_regression.py`: repeat the final-answer label with a wrong first number and the answer as the last number; the weak verifier selects the last number, while C1 rejects multiple answer labels. The robust mitigation is to require exactly one final answer label and a complete, canonical answer line. A valid example, `Đáp số: 12`, is accepted by C1 when answer is `12` and the completion is not truncated. |
+| 6. Bonus | S3 (`submission/stretch/json_verifier.py`, `submission/stretch/test_json_verifier.py`): strict JSON verifier for `net_quantity` rejecting duplicate keys via `object_pairs_hook`, booleans, non-integers, wrong values, and truncated outputs (4 tests pass). S4 (`submission/stretch/dr_grpo.py`, `submission/stretch/test_dr_grpo.py`): Dr. GRPO objective variant with unscaled advantages (`r - mean(r)`) and constant-length masked loss (`sum / (N * max_completion_length)`), verified with hand-computed unit tests (2 tests pass). S1/S2 require GPU training and were not run yet. |
 
-Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
+GPU-dependent quantities are explicitly marked NOT MEASURED because this workspace has no supplied GPU run artifacts. Quantities above identify their source and denominator.

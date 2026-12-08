@@ -1,12 +1,12 @@
-# Phản tư (reflection) Day 22
+# Day 22 Reflection
 
-| Câu hỏi | Trả lời |
+| Question | Response |
 |---|---|
-| 1 · Với p̂ = 0,95 và G = 8, xác suất một nhóm là zero-std bằng bao nhiêu, và gradient của nhóm đó bằng bao nhiêu khi beta = 0 (không có KL penalty)? So với `frac_reward_zero_std` khi có log từ run GPU. | _(điền)_ |
-| 2 · Điểm tăng chủ yếu nhờ đúng format hay nhờ tính đúng hơn? Tính accuracy chỉ trên các completion đạt format C1, tức P(đúng | đạt C1), và trích kết quả nếu có run GPU. | _(điền)_ |
-| 3 · Vì sao xếp hạng checkpoint theo pass@1 và theo pass@4 có thể khác nhau? Liên hệ entropy và bảng checkpoint khi có run GPU. | _(điền)_ |
-| 4 · CI 95% DAPO − GRPO chứa 0 hay không khi có run? Xấp xỉ sai số chuẩn (standard error) với 200 bài và nêu giả định để ước lượng cỡ mẫu cho 3 điểm phần trăm. | _(điền)_ |
-| 5 · Dữ liệu, loss, clip, mask và reward cùng đổi. Có thể kết luận đến đâu và phép đối chứng kế tiếp trên dev là gì? | _(điền)_ |
-| 6 · Nếu dùng verifier yếu để chấm reward khi train, metric nào báo động? Vì sao reward train tăng chưa đủ để kết luận? | _(điền)_ |
-| 7 · Với tác vụ thực tế nào nên chọn RLVR, SFT hoặc DPO? Nêu tín hiệu có thể thu, theo slide 92 bài giảng Day 22. | _(điền)_ |
-| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | _(điền)_ |
+| 1. For p=0.95 and G=8, what is the zero-std probability and gradient when beta=0? | P(zero-std)=p^8+(1-p)^8=0.95^8+0.05^8=0.6634204 (about 66.34%). All rewards in such a group are equal, so centered group advantages are zero; with beta=0 there is no policy-gradient contribution from that group. There is no GPU `frac_reward_zero_std` log to compare. |
+| 2. Is improvement format or correctness? | NOT MEASURED: no trained checkpoint or evaluation completions were supplied, so P(correct | C1-formatted) and attribution to format versus correctness cannot be computed. |
+| 3. Why can pass@1 and pass@4 rankings differ? | Pass@1 measures one draw; pass@4 rewards a checkpoint that can produce a correct completion among several draws. A more diverse distribution may have lower single-draw accuracy but better chance of at least one success across four samples. Entropy and checkpoint results are unavailable without GPU evaluation. |
+| 4. CI and standard error | NOT MEASURED: no paired DAPO minus GRPO outcomes exist, so whether the 95% CI contains zero is unknown. Under a rough independent Bernoulli approximation at worst-case p=0.5, SE for a 200-example accuracy is sqrt(0.25/200)=0.0354 (3.54 percentage points). A simple two-sided 95% planning estimate to detect a 3-point difference with this variance is n approximately (1.96*0.5/0.03)^2 = 1,068 examples per independent arm; paired outcomes can need fewer, depending on discordance. |
+| 5. Confounding and next comparison | If data filtering, loss aggregation, clipping, truncation masking, and reward all change together, an observed difference supports only the combined recipe, not any single component. Next, hold seed/data/prompts and all settings fixed on dev, change one component at a time, and compare with paired per-ID results. |
+| 6. Weak verifier warning | Track false-positive rate on negative cases, weak-versus-C1 score inflation, and audited sample correctness. Higher training reward alone can reflect exploiting verifier shortcuts rather than solving the task. |
+| 7. RLVR, SFT, or DPO | RLVR fits tasks with reliable, automatable outcome checks and enough sampled diversity. SFT fits tasks with high-quality demonstrations and a target behavior that can be shown directly. DPO fits preference judgments where pairwise comparisons are available but exact rewards are hard to specify. Monitor outcome accuracy, format compliance, preference win rate, and failure slices as appropriate. |
+| AI disclosure | AI assistance was used to implement and review the CPU lab code and draft this report. The CP0 through CP5 checks, public scoring, and generated data were used to verify the work; GPU training and held-out evaluation were not run. |
